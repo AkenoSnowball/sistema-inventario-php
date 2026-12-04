@@ -1,3 +1,4 @@
+
 <?php
 session_start();
 // 1. Verificación de sesión
@@ -21,11 +22,12 @@ if (isset($_POST['registrar'])) {
     $producto = $resultado->fetch_assoc();
 
     // Verificamos si hay suficiente stock
-    if ($producto['stock'] >= $cantidad) {
-        
+      if ($producto['stock'] >= $cantidad) {
+        $user_id = $_SESSION['user_id']; // Capturamos quién hace la salida
+
         // Registrar el movimiento de salida
-        $stmt_ins = $conn->prepare("INSERT INTO movimientos (producto_id, tipo, cantidad) VALUES (?, 'salida', ?)");
-        $stmt_ins->bind_param("ii", $producto_id, $cantidad);
+        $stmt_ins = $conn->prepare("INSERT INTO movimientos (producto_id, usuario_id, tipo, cantidad) VALUES (?, ?, 'salida', ?)");
+        $stmt_ins->bind_param("iii", $producto_id, $user_id, $cantidad);
         $stmt_ins->execute();
 
         // Restar el stock en la tabla productos
