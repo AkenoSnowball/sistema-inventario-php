@@ -51,9 +51,9 @@ El sistema exige una sesión activa (`PHPSESSID`) tanto en las vistas web como e
 
 | ID | Caso de Prueba | Endpoint / Acción | Resultado Esperado | Resultado Verificado | Estado |
 | :--- | :--- | :--- | :--- | :--- | :---: |
-| **CP-01** | Acceso a API sin sesión activa | `GET /API/productos.php` (Sin cookie) | `HTTP/1.1 401 Unauthorized` | `HTTP/1.1 401 Unauthorized` | ✅ Aprobado |
+| **CP-01** | Acceso a API sin sesión activa | `GET /API/productos.php` (Sin cookie) | `HTTP/1.1 401 Unauthorized` | [`HTTP/1.1 401 Unauthorized`](assets/prueba_401.png) | ✅ Aprobado |
 | **CP-02** | Consulta autenticada de inventario | `GET /API/productos.php` (`Empleado`) | `HTTP/1.1 200 OK` + JSON | `HTTP/1.1 200 OK` (436 bytes) | ✅ Aprobado |
-| **CP-03** | Registro de producto vía API | `POST /API/productos.php` (`Admin`) | `HTTP/1.1 201 Created` | Producto creado y visible en Dashboard | ✅ Aprobado |
+| **CP-03** | Registro de producto vía API | `POST /API/productos.php` (`Admin`) | `HTTP/1.1 201 Created` | [`HTTP/1.1 201 Created`](assets/prueba_201.png) (`id: 9`, `SSD-500`) | ✅ Aprobado |
 | **CP-04** | Bloqueo de escritura por rol | `POST /API/productos.php` (`Empleado`) | `HTTP/1.1 403 Forbidden` | `HTTP/1.1 403 Forbidden` | ✅ Aprobado |
 | **CP-05** | Alta web con stock inicial `> 0` | `productos/crear.php` (`Admin`) | Producto creado + movimiento `entrada` | Verificado en inventario e historial | ✅ Aprobado |
 
