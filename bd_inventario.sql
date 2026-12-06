@@ -2,6 +2,8 @@
 -- Reconstruido a partir del código y de las capturas de phpMyAdmin de la documentación (tipos de datos originales).
 -- Uso:  sudo mariadb < bd_inventario.sql
 
+SET NAMES utf8mb4;
+
 CREATE DATABASE IF NOT EXISTS bd_inventario CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE bd_inventario;
 
