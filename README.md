@@ -10,25 +10,15 @@
 
 ## 🎥 Presentación y Demostración del Sistema
 
-Haz clic en la imagen para ver el video de presentación del proyecto en YouTube:
-
-<div align="center">
-  <a href="https://youtu.be/GGAqCgRROKw" target="_blank">
-    <img src="https://youtube.com" alt="Ver video de presentación de INVENTO en YouTube" width="720"/>
-  </a>
-</div>
+* 🎬 **[Ver Video de Presentación y Demostración Funcional en YouTube](https://youtu.be)**
 
 ---
 
 ## 🖥️ Vistas del Sistema
 
-| Panel Principal (Dashboard) | Gestión de Inventario |
-| :---: | :---: |
-| <img src="docs/assets/dashboard.png" alt="Dashboard INVENTO" width="420"/> | <img src="docs/assets/inventario_productos.png" alt="Listado de Productos" width="420"/> |
-
-| Registro de Productos y Stock Inicial | Esquema de Base de Datos (`utf8mb4`) |
-| :---: | :---: |
-| <img src="docs/assets/registrar_producto.png" alt="Registrar Producto" width="420"/> | <img src="docs/assets/base_datos_phpmyadmin.png" alt="Base de datos en phpMyAdmin" width="420"/> |
+| Panel Principal (Dashboard) | Gestión de Inventario | Registro y Stock Inicial |
+| :---: | :---: | :---: |
+| <img src="docs/assets/dashboard.png" alt="Dashboard INVENTO" width="280"/> | <img src="docs/assets/inventario_productos.png" alt="Listado de Productos" width="280"/> | <img src="docs/assets/registrar_producto.png" alt="Registrar Producto" width="280"/> |
 
 ---
 
