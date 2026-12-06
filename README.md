@@ -10,7 +10,7 @@
 
 ## 🎥 Presentación y Demostración del Sistema
 
-* 🎬 **[Ver Video de Presentación y Demostración Funcional en YouTube](https://youtu.be)**
+* 🎬 **[Ver Video de Presentación y Demostración Funcional en YouTube](https://youtu.be/GGAqCgRROKw?si=ilWaKMUjisd6tUjs)**
 
 ---
 
@@ -24,7 +24,7 @@
 
 ## 🏗️ Arquitectura y Decisiones Técnicas
 
-* **Seguridad contra Inyección SQL:** Uso estricto de consultas preparadas (*Prepared Statements*) en todas las operaciones de lectura y escritura tanto en la interfaz web (`productos/crear.php`) como en la API.
+* **Seguridad contra Inyección SQL:** Uso estricto de consultas preparadas (*Prepared Statements*) en todas las operaciones con datos del usuario tanto en la interfaz web (`productos/crear.php`) como en la API.
 * **Control de Acceso Basado en Roles (RBAC):**
   * **`Admin`:** Gestión completa de productos (crear, editar, eliminar), registro de stock inicial y control total sobre los endpoints de la API.
   * **`Empleado`:** Consulta de inventario y registro de movimientos operativos; acceso restringido a operaciones de escritura vía API (`403 Forbidden`).
@@ -63,7 +63,7 @@ curl -i -X POST http://localhost/inventario/API/productos.php \
 
 1. **Clonar el repositorio:**
    ```bash
-   git clone https://github.com
+   git clone https://github.com/AkenoSnowball/sistema-inventario-php.git
    ```
 2. **Base de datos:**
    * Crea una base de datos llamada `bd_inventario` en MariaDB o MySQL.
@@ -73,12 +73,14 @@ curl -i -X POST http://localhost/inventario/API/productos.php \
 
 ---
 
+> ⚠️ **Nota de seguridad:** las credenciales de prueba de `bd_inventario.sql` (como `Admin1234!`) son solo para entornos locales; cámbialas tras el primer ingreso.
+
 ## 📂 Documentación Adicional
-* [Bitácora 4: Auditoría de Seguridad y Matriz de Pruebas API](docs/bitacora_4.md)
+* [Arquitectura de Seguridad, Control de Acceso (RBAC) y API REST](docs/arquitectura_seguridad_api.md)
 * [Diagramas UML: Casos de Uso, Clases y Secuencia](docs/diagramas_uml.md)
-* [Tablero Kanban del Proyecto (GitHub Projects)](https://github.com)
+* [Tablero Kanban del Proyecto (GitHub Projects)](https://github.com/users/AkenoSnowball/projects/1)
 
 ---
 
 ## 👤 Autor
-**J.P. Ospina C.** — [GitHub @AkenoSnowball](https://github.com)
+**J.P. Ospina C.** — [GitHub @AkenoSnowball](https://github.com/AkenoSnowball)
