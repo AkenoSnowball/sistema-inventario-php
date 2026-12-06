@@ -85,6 +85,7 @@ curl -i -X POST http://localhost/inventario/API/productos.php \
 
 ## 📂 Documentación Adicional
 * [Bitácora 4: Auditoría de Seguridad y Matriz de Pruebas API](docs/bitacora_4.md)
+* [Diagramas UML: Casos de Uso, Clases y Secuencia](docs/diagramas_uml.md)
 * [Tablero Kanban del Proyecto (GitHub Projects)](https://github.com)
 
 ---
