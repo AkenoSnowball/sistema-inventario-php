@@ -16,58 +16,59 @@ if ($_SESSION['rol'] !== 'Admin') {
 // 3. Conexión a la base de datos
 include("../config/conexion.php");
 
-// Verificamos que el ID exista
-if (!isset($_GET['id'])) {
+$id = (int)($_GET['id'] ?? 0);
+if ($id <= 0) {
     header("Location: listar.php");
     exit();
 }
 
-$id = $_GET['id'];
+$error = null;
 
-// 4. Procesar la actualización (Si se envió el formulario)
+// 4. Procesar la actualización (el stock NO se edita aquí: cambia solo con entradas y salidas)
 if (isset($_POST['actualizar'])) {
-    $nombre = $_POST['nombre'];
-    $codigo = $_POST['codigo'];
-    $precio = $_POST['precio'];
+    $v = [
+        'nombre'       => trim($_POST['nombre'] ?? ''),
+        'codigo'       => trim($_POST['codigo'] ?? ''),
+        'precio'       => trim($_POST['precio'] ?? ''),
+        'stock_minimo' => trim($_POST['stock_minimo'] ?? ''),
+        'proveedor_id' => trim($_POST['proveedor_id'] ?? ''),
+    ];
+    $precio = (float) $v['precio'];
+    $minimo = (int) $v['stock_minimo'];
+    $prov   = ($v['proveedor_id'] !== '') ? (int) $v['proveedor_id'] : null;
 
-    // Usamos Prepared Statements por seguridad
-    $stmt = $conn->prepare("UPDATE productos SET nombre=?, codigo=?, precio=? WHERE id=?");
-    $stmt->bind_param("ssdi", $nombre, $codigo, $precio, $id);
-
-    if ($stmt->execute()) {
+    if ($v['nombre'] === '' || $v['codigo'] === '' || $precio < 0 || $minimo < 0) {
+        $error = "Revisa los datos: nombre y código son obligatorios; precio y stock mínimo no pueden ser negativos.";
+    } else {
+        try {
+            $stmt = $conn->prepare("UPDATE productos SET nombre=?, codigo=?, precio=?, stock_minimo=?, proveedor_id=? WHERE id=?");
+            $stmt->bind_param("ssdiii", $v['nombre'], $v['codigo'], $precio, $minimo, $prov, $id);
+            $stmt->execute();
+            header("Location: listar.php");
+            exit();
+        } catch (mysqli_sql_exception $e) {
+            if ($e->getCode() == 1062)      $error = "Ya existe otro producto con ese código.";
+            elseif ($e->getCode() == 1452)  $error = "El proveedor seleccionado no existe.";
+            else                            $error = "Error al actualizar el producto.";
+        }
+    }
+} else {
+    // 5. Datos actuales para rellenar el formulario
+    $stmt = $conn->prepare("SELECT nombre, codigo, precio, stock_minimo, proveedor_id FROM productos WHERE id = ?");
+    $stmt->bind_param("i", $id);
+    $stmt->execute();
+    $fila = $stmt->get_result()->fetch_assoc();
+    if (!$fila) {
         header("Location: listar.php");
         exit();
-    } else {
-        echo "Error al actualizar el producto.";
     }
-    $stmt->close();
+    $v = array_map(fn($x) => (string)($x ?? ''), $fila);
 }
 
-// 5. Obtener los datos actuales del producto para rellenar el formulario
-$stmt_busqueda = $conn->prepare("SELECT * FROM productos WHERE id = ?");
-$stmt_busqueda->bind_param("i", $id);
-$stmt_busqueda->execute();
-$producto = $stmt_busqueda->get_result()->fetch_assoc();
-
-if (!$producto) {
-    echo "Producto no encontrado.";
-    exit();
-}
-?>
-
-<h2>Editar producto</h2>
-
-<form method="POST">
-    Nombre:<br>
-    <input type="text" name="nombre" value="<?= htmlspecialchars($producto['nombre']) ?>" required><br><br>
-
-    Código:<br>
-    <input type="text" name="codigo" value="<?= htmlspecialchars($producto['codigo']) ?>" required><br><br>
-
-    Precio:<br>
-    <input type="number" step="0.01" name="precio" value="<?= $producto['precio'] ?>" required><br><br>
-
-    <button name="actualizar">Actualizar</button>
-</form>
-
-<a href="listar.php">Volver</a>
+$proveedores = $conn->query("SELECT id, nombre FROM proveedores ORDER BY nombre");
+include("../includes/header.php");
+$titulo = "Editar Producto";
+$boton  = "Actualizar producto";
+$pide_stock = false;
+include("_form.php");
+include("../includes/footer.php");

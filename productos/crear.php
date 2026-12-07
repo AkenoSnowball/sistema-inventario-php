@@ -15,20 +15,25 @@ if ($_SESSION['rol'] !== 'Admin') {
 
 include("../config/conexion.php");
 
-if (isset($_POST['guardar'])) {
-    $nombre = trim($_POST['nombre']);
-    $codigo = trim($_POST['codigo']);
-    $precio = (float) $_POST['precio'];
-    $stock  = (int) ($_POST['stock'] ?? 0);
+$error = null;
+$v = ['nombre' => '', 'codigo' => '', 'precio' => '', 'stock' => '0', 'stock_minimo' => '5', 'proveedor_id' => ''];
 
-    if ($nombre === '' || $codigo === '' || $precio < 0 || $stock < 0) {
-        $error = "Revisa los datos: nombre y código son obligatorios; precio y stock no pueden ser negativos.";
+if (isset($_POST['guardar'])) {
+    foreach ($v as $k => $_) { $v[$k] = trim($_POST[$k] ?? $v[$k]); }
+
+    $precio = (float) $v['precio'];
+    $stock  = (int) $v['stock'];
+    $minimo = (int) $v['stock_minimo'];
+    $prov   = ($v['proveedor_id'] !== '') ? (int) $v['proveedor_id'] : null; // NULL = sin proveedor
+
+    if ($v['nombre'] === '' || $v['codigo'] === '' || $precio < 0 || $stock < 0 || $minimo < 0) {
+        $error = "Revisa los datos: nombre y código son obligatorios; precio, stock y stock mínimo no pueden ser negativos.";
     } else {
-        // Consulta preparada: evita inyección SQL
+        // Consultas preparadas + transacción
         $conn->begin_transaction();
         try {
-            $stmt = $conn->prepare("INSERT INTO productos (nombre, codigo, precio, stock) VALUES (?, ?, ?, ?)");
-            $stmt->bind_param("ssdi", $nombre, $codigo, $precio, $stock);
+            $stmt = $conn->prepare("INSERT INTO productos (nombre, codigo, precio, stock, stock_minimo, proveedor_id) VALUES (?, ?, ?, ?, ?, ?)");
+            $stmt->bind_param("ssdiii", $v['nombre'], $v['codigo'], $precio, $stock, $minimo, $prov);
             $stmt->execute();
             $producto_id = $conn->insert_id;
             $stmt->close();
@@ -47,33 +52,17 @@ if (isset($_POST['guardar'])) {
             exit();
         } catch (mysqli_sql_exception $e) {
             $conn->rollback();
-            // 1062 = código duplicado (la columna codigo es UNIQUE)
-            $error = ($e->getCode() == 1062)
-                ? "Ya existe un producto con ese código."
-                : "Error al guardar producto.";
+            if ($e->getCode() == 1062)      $error = "Ya existe un producto con ese código.";
+            elseif ($e->getCode() == 1452)  $error = "El proveedor seleccionado no existe.";
+            else                            $error = "Error al guardar producto.";
         }
     }
 }
-?>
 
-<h2>Registrar producto</h2>
-
-<?php if (isset($error)) echo htmlspecialchars($error); ?>
-
-<form method="POST">
-    Nombre:<br>
-    <input type="text" name="nombre" maxlength="100" required><br><br>
-
-    Código:<br>
-    <input type="text" name="codigo" maxlength="50" required><br><br>
-
-    Precio:<br>
-    <input type="number" step="0.01" min="0" name="precio" required><br><br>
-
-    Stock inicial:<br>
-    <input type="number" min="0" name="stock" value="0" required><br><br>
-
-    <button name="guardar">Guardar</button>
-</form>
-
-<a href="listar.php">Volver</a>
+$proveedores = $conn->query("SELECT id, nombre FROM proveedores ORDER BY nombre");
+include("../includes/header.php");
+$titulo = "Nuevo Producto";
+$boton  = "Guardar producto";
+$pide_stock = true; // en 'crear' sí se pide el stock inicial
+include("_form.php");
+include("../includes/footer.php");

@@ -10,34 +10,51 @@ include("../config/conexion.php");
 
 // 2. Lógica para registrar la salida
 if (isset($_POST['registrar'])) {
-    $producto_id = $_POST['producto_id'];
-    $cantidad = $_POST['cantidad'];
+    $producto_id = (int)($_POST['producto_id'] ?? 0);
+    $cantidad    = (int)($_POST['cantidad'] ?? 0);
+    $user_id     = $_SESSION['user_id']; // Capturamos quién hace la salida
 
-    // Consultamos el stock actual de forma segura
-    $stmt_check = $conn->prepare("SELECT stock FROM productos WHERE id = ?");
-    $stmt_check->bind_param("i", $producto_id);
-    $stmt_check->execute();
-    $resultado = $stmt_check->get_result();
-    $producto = $resultado->fetch_assoc();
-
-    // Verificamos si hay suficiente stock
-      if ($producto['stock'] >= $cantidad) {
-        $user_id = $_SESSION['user_id']; // Capturamos quién hace la salida
-
-        // Registrar el movimiento de salida
-        $stmt_ins = $conn->prepare("INSERT INTO movimientos (producto_id, usuario_id, tipo, cantidad) VALUES (?, ?, 'salida', ?)");
-        $stmt_ins->bind_param("iii", $producto_id, $user_id, $cantidad);
-        $stmt_ins->execute();
-
-        // Restar el stock en la tabla productos
-        $stmt_upd = $conn->prepare("UPDATE productos SET stock = stock - ? WHERE id = ?");
-        $stmt_upd->bind_param("ii", $cantidad, $producto_id);
-        $stmt_upd->execute();
-
-        header("Location: ../productos/listar.php");
-        exit();
+    if ($producto_id <= 0 || $cantidad <= 0) {
+        $error = "Selecciona un producto y una cantidad mayor que cero.";
     } else {
-        $error = "¡Error! Stock insuficiente. Solo quedan " . $producto['stock'] . " unidades.";
+        $conn->begin_transaction();
+        try {
+            // Descuenta solo si alcanza el stock (evita stock negativo aunque haya dos salidas a la vez)
+            $upd = $conn->prepare("UPDATE productos SET stock = stock - ? WHERE id = ? AND stock >= ?");
+            $upd->bind_param("iii", $cantidad, $producto_id, $cantidad);
+            $upd->execute();
+
+            if ($upd->affected_rows === 0) {
+                $conn->rollback();
+                $chk = $conn->prepare("SELECT stock FROM productos WHERE id = ?");
+                $chk->bind_param("i", $producto_id);
+                $chk->execute();
+                $fila = $chk->get_result()->fetch_assoc();
+                $error = $fila ? "¡Error! Stock insuficiente. Solo quedan " . $fila['stock'] . " unidades."
+                               : "El producto seleccionado no existe.";
+            } else {
+                // Registrar el movimiento de salida (con el usuario que lo hizo)
+                $ins = $conn->prepare("INSERT INTO movimientos (producto_id, usuario_id, tipo, cantidad) VALUES (?, ?, 'salida', ?)");
+                $ins->bind_param("iii", $producto_id, $user_id, $cantidad);
+                $ins->execute();
+                $conn->commit();
+
+                // ¿Quedó por debajo de su stock mínimo? -> alerta
+                $st = $conn->prepare("SELECT nombre, stock, stock_minimo FROM productos WHERE id = ?");
+                $st->bind_param("i", $producto_id);
+                $st->execute();
+                $p = $st->get_result()->fetch_assoc();
+                if ($p['stock'] < $p['stock_minimo']) {
+                    header("Location: ../productos/listar.php?msg=stock_bajo&p=" . urlencode($p['nombre']));
+                } else {
+                    header("Location: ../productos/listar.php?msg=salida_ok");
+                }
+                exit();
+            }
+        } catch (mysqli_sql_exception $e) {
+            $conn->rollback();
+            $error = "No se pudo registrar la salida.";
+        }
     }
 }
 

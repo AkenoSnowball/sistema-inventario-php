@@ -9,24 +9,32 @@ if (!isset($_SESSION['usuario'])) {
 
 // 2. Lógica para registrar la entrada (Procesar el formulario)
 if (isset($_POST['registrar'])) {
-    $producto_id = $_POST['producto_id'];
-    $cantidad = $_POST['cantidad'];
-    $user_id = $_SESSION['user_id']; // Capturamos quién hace la entrada
-    $tipo = 'entrada';
-    // Usamos sentencias preparadas para seguridad
-    // Registrar movimiento
-    $stmt1 = $conn->prepare("INSERT INTO movimientos (producto_id, usuario_id, tipo, cantidad) VALUES (?, ?, ?, ?)");
-    $stmt1->bind_param("iisi", $producto_id, $user_id, $tipo, $cantidad);
-        
-if ($stmt1->execute()) {
+    $producto_id = (int)($_POST['producto_id'] ?? 0);
+    $cantidad    = (int)($_POST['cantidad'] ?? 0);
+    $user_id     = $_SESSION['user_id']; // Capturamos quién hace la entrada
 
-    // Aumentar stock en la tabla productos
-    $stmt2 = $conn->prepare("UPDATE productos SET stock = stock + ? WHERE id = ?");
-    $stmt2->bind_param("ii", $cantidad, $producto_id);
-    $stmt2->execute();
+    if ($producto_id <= 0 || $cantidad <= 0) {
+        $error = "Selecciona un producto y una cantidad mayor que cero.";
+    } else {
+        $conn->begin_transaction();
+        try {
+            // Registrar movimiento (la llave foránea valida que el producto exista)
+            $stmt1 = $conn->prepare("INSERT INTO movimientos (producto_id, usuario_id, tipo, cantidad) VALUES (?, ?, 'entrada', ?)");
+            $stmt1->bind_param("iii", $producto_id, $user_id, $cantidad);
+            $stmt1->execute();
 
-    header("Location: ../productos/listar.php?msg=entrada_ok");
-    exit();
+            // Aumentar stock en la tabla productos
+            $stmt2 = $conn->prepare("UPDATE productos SET stock = stock + ? WHERE id = ?");
+            $stmt2->bind_param("ii", $cantidad, $producto_id);
+            $stmt2->execute();
+
+            $conn->commit();
+            header("Location: ../productos/listar.php?msg=entrada_ok");
+            exit();
+        } catch (mysqli_sql_exception $e) {
+            $conn->rollback();
+            $error = "No se pudo registrar la entrada.";
+        }
     }
 }
 
@@ -43,6 +51,9 @@ include("../includes/header.php");
                 <h4 class="mb-0"><i class="bi bi-arrow-down-circle"></i> Registrar Entrada</h4>
             </div>
             <div class="card-body">
+                <?php if (isset($error)): ?>
+                    <div class="alert alert-danger"><?= htmlspecialchars($error) ?></div>
+                <?php endif; ?>
                 <form method="POST">
                     <div class="mb-3">
                         <label class="form-label">Seleccionar Producto</label>

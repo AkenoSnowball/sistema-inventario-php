@@ -52,6 +52,7 @@
                 <li class="nav-item"><a class="nav-link" href="/inventario/productos/listar.php">Productos</a></li>
                 <li class="nav-item"><a class="nav-link" href="/inventario/movimientos/entrada.php">Entradas</a></li>
                 <li class="nav-item"><a class="nav-link" href="/inventario/movimientos/salida.php">Salidas</a></li>
+                <li class="nav-item"><a class="nav-link" href="/inventario/proveedores/listar.php"><i class="bi bi-truck"></i> Proveedores</a></li>
             <!-- INSERCCION DEL HISTORIAL -->
                 <li class="nav-item">
                     <a class="nav-link" href="/inventario/movimientos/historial.php">

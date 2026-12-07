@@ -75,9 +75,21 @@ curl -i -X POST http://localhost/inventario/API/productos.php \
 
 > ⚠️ **Nota de seguridad:** las credenciales de prueba de `bd_inventario.sql` (como `Admin1234!`) son solo para entornos locales; cámbialas tras el primer ingreso.
 
+## 🚚 Proveedores y Alertas de Bajo Inventario (Sprint 2)
+
+* **Módulo de Proveedores (`/proveedores`):** CRUD con nombre, NIT (único), teléfono, correo y dirección. `Admin` gestiona; `Empleado` solo consulta.
+* **Stock mínimo por producto:** cada producto tiene su propio `stock_minimo` (por defecto `5`). Hay alerta cuando `stock < stock_minimo`.
+* **Alertas visibles:** tarjeta y panel de alertas en el inicio (con el proveedor para reponer), banner y filtro `?filtro=bajo` en el listado, y aviso al registrar una salida que deja el producto bajo su mínimo.
+* **Relación producto–proveedor:** un proveedor por producto (opcional). Si se elimina un proveedor, sus productos quedan "Sin asignar" (`ON DELETE SET NULL`).
+* **API:** `GET /API/productos.php?bajo=1` devuelve solo los productos en alerta; `POST` y `PUT` aceptan `stock_minimo` y `proveedor_id`.
+* **Base de datos ya instalada:** ejecutar `sudo mariadb < db/migracion_sprint2.sql` (no borra datos y puede repetirse).
+
+---
+
 ## 📂 Documentación Adicional
 * [Arquitectura de Seguridad, Control de Acceso (RBAC) y API REST](docs/arquitectura_seguridad_api.md)
 * [Diagramas UML: Casos de Uso, Clases y Secuencia](docs/diagramas_uml.md)
+* [Sprint 2: Proveedores, stock mínimo y alertas (modelo, reglas y pruebas)](docs/sprint2_proveedores_alertas.md)
 * [Tablero Kanban del Proyecto (GitHub Projects)](https://github.com/users/AkenoSnowball/projects/1)
 
 ---
