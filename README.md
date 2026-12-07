@@ -16,9 +16,13 @@
 
 ## 🖥️ Vistas del Sistema
 
-| Panel Principal (Dashboard) | Gestión de Inventario | Registro y Stock Inicial |
-| :---: | :---: | :---: |
-| <img src="docs/assets/dashboard.png" alt="Dashboard INVENTO" width="280"/> | <img src="docs/assets/inventario_productos.png" alt="Listado de Productos" width="280"/> | <img src="docs/assets/registrar_producto.png" alt="Registrar Producto" width="280"/> |
+| Panel Principal y Alertas de Stock | Gestión de Inventario |
+| :---: | :---: |
+| <img src="docs/assets/dashboard.png" alt="Dashboard INVENTO y Alertas" width="400"/> | <img src="docs/assets/inventario_productos.png" alt="Listado de Productos" width="400"/> |
+
+| Registro de Producto (Stock Inicial y Mínimo) | Módulo de Proveedores |
+| :---: | :---: |
+| <img src="docs/assets/registrar_producto.png" alt="Registrar Producto" width="400"/> | <img src="docs/assets/proveedores.png" alt="Módulo de Proveedores" width="400"/> |
 
 ---
 
